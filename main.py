@@ -47,6 +47,9 @@ def on_batch(state, batch):
         current = state.value(symbol, held.qty) if held else 0
         room = state.weight_room(symbol)
         amount = min(target - current, room, cash)
+        impact = state.impact_bps(symbol, amount) if amount > 0 else None
+        if impact is not None and impact > 150:
+            continue  # pool too thin for this size; skip rather than pay impact
         if amount > target // 4 and amount >= 1_000_000:
             orders.append({"side": "buy", "symbol": symbol,
                            "notional_quote_units": amount,
